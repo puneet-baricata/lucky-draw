@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d1430">
+<title>A little something for you 💕</title>
+<style>
+  /* ============================================================
+     EDIT NOTHING DOWN HERE — all your personal bits live in the
+     CONFIG block inside the <script> at the bottom of this file.
+     ============================================================ */
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --ink: #2b2440;
+    --paper: #f7f0e3;
+    --paper-edge: #e7dcc4;
+    --rose: #c2456b;
+    --rose-deep: #8c2546;
+    --gold: #b8862f;
+  }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #1d1430;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+  body { position: fixed; inset: 0; }
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+  }
+  #card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(0,0,0,.025) 0, transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(0,0,0,.03) 0, transparent 45%);
+    border-radius: 18px;
+    margin: 10px 0;
+    padding: 16px 16px 12px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 2px var(--paper-edge), inset 0 0 0 6px var(--paper);
+    position: relative;
+    overflow: hidden;
+    transform-origin: center 40%;
+    transition: transform .7s cubic-bezier(.6,-0.3,.3,1), opacity .55s ease;
+  }
+  #card::before {
+    content: "";
+    position: absolute; inset: 8px;
+    border: 1.5px dashed rgba(140,37,70,.35);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+  .hdr { text-align: center; flex: 0 0 auto; padding-top: 4px; }
+  .kicker {
+    font-size: 10px; letter-spacing: 3px; font-weight: 700;
+    color: var(--rose-deep); text-transform: uppercase;
+  }
+  .title {
+    font-size: clamp(19px, 6.4vw, 26px); font-weight: 800; line-height: 1.05;
+    color: var(--ink); margin: 3px 0 2px; letter-spacing: -.3px;
+  }
+  .sub { font-size: 12px; color: var(--rose); font-weight: 600; }
+  .scribble {
+    font-family: "Bradley Hand", "Segoe Script", "Comic Sans MS", cursive;
+    color: var(--rose-deep);
+    transform: rotate(-3deg);
+    font-size: 13px;
+    text-align: center;
+    margin: 7px auto 2px;
+    opacity: .9;
+  }
+  .panels { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 11px; padding: 8px 2px; min-height: 0; }
+  .panel {
+    position: relative;
+    border-radius: 12px;
+    flex: 1 1 0;
+    min-height: 64px;
+    max-height: 120px;
+    isolation: isolate;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.08);
+  }
+  .prize {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 8px 14px;
+    border-radius: 12px;
+    background: #fffaf0;
+    overflow: hidden;
+  }
+  .prize .plabel { font-size: 9px; letter-spacing: 2px; font-weight: 700; color: var(--rose); text-transform: uppercase; margin-bottom: 3px; }
+  .prize .pwin { font-size: clamp(13px, 4.3vw, 17px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .prize .pwin small { display:block; font-weight: 500; font-size: 11px; color: #7a6f8a; margin-top: 3px; }
+  .panel.gold .prize { background: linear-gradient(135deg,#fff6df,#ffe6b8); }
+  .foil {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border-radius: 12px;
+    touch-action: none;
+    cursor: pointer;
+    transition: opacity .45s ease;
+    z-index: 2;
+  }
+  .nudge {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%,-50%);
+    z-index: 3;
+    pointer-events: none;
+    font-weight: 800;
+    font-size: clamp(13px, 4.4vw, 18px);
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,.5);
+    opacity: 0;
+    transition: opacity .25s ease;
+    white-space: nowrap;
+  }
+  .lockmsg {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 10px;
+    font-size: 12px; font-weight: 700; color: var(--gold);
+    background: rgba(20,12,30,.06);
+    border-radius: 12px;
+    backdrop-filter: blur(.5px);
+  }
+  .foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px 2px; }
+  .fineprint { font-size: 8.5px; line-height: 1.35; color: #9b9183; max-width: 62%; }
+  .seal {
+    flex: 0 0 auto;
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 2px solid var(--rose-deep);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; transform: rotate(-9deg);
+    color: var(--rose-deep);
+  }
+  .seal b { font-size: 9px; letter-spacing: .5px; line-height: 1; }
+  .seal span { font-size: 6.5px; letter-spacing: 1px; margin-top: 2px; }
+  .barcode { display: flex; gap: 2px; align-items: flex-end; height: 16px; margin-top: 3px; }
+  .barcode i { font-style: normal; color: var(--rose); font-size: 11px; line-height: 1; }
+  .stubs {
+    position: absolute; left: 0; right: 0; bottom: 4px;
+    display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 6;
+    height: 0;
+  }
+  .stub {
+    background: #fffaf0; border: 1.5px solid var(--rose);
+    border-radius: 6px; padding: 4px 9px; font-size: 10px; font-weight: 700; color: var(--rose-deep);
+    box-shadow: 0 4px 10px rgba(0,0,0,.25);
+    transform: translateY(-90px) rotate(var(--r,0deg)); opacity: 0;
+    transition: transform .55s cubic-bezier(.3,1.4,.5,1), opacity .4s ease;
+  }
+  .stub.in { transform: translateY(0) rotate(var(--r,0deg)); opacity: 1; }
+
+  /* ---- finale ---- */
+  #finale {
+    position: absolute; inset: 0; z-index: 20;
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 26px calc(30px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  #finale.show { display: flex; animation: fadeIn .7s ease both; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .note {
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 26px 22px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5), inset 0 0 0 2px var(--paper-edge);
+    max-width: 360px; width: 100%;
+    transform: rotate(-1.2deg);
+    position: relative; z-index: 2;
+  }
+  .note .jp { font-size: 11px; letter-spacing: 4px; font-weight: 800; color: var(--rose); text-transform: uppercase; }
+  .note .hand {
+    font-family: "Bradley Hand", "Segoe Script", "Comic Sans MS", cursive;
+    color: var(--ink);
+    font-size: clamp(20px, 6.6vw, 27px);
+    line-height: 1.32; margin: 12px 0 6px; font-weight: 600;
+  }
+  .note .ps {
+    font-family: "Bradley Hand", "Segoe Script", "Comic Sans MS", cursive;
+    color: var(--rose-deep); font-size: 15px; margin-top: 12px; transform: rotate(-1.5deg);
+  }
+  .note .sig { margin-top: 16px; font-size: 13px; color: #7a6f8a; }
+  .claim {
+    margin-top: 26px; z-index: 2;
+    border: none; border-radius: 999px;
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color: #fff; font-size: 17px; font-weight: 800; letter-spacing: .3px;
+    padding: 16px 34px;
+    box-shadow: 0 10px 26px rgba(140,37,70,.55);
+    cursor: pointer;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .backbtn {
+    margin-top: 16px; z-index: 2;
+    display: none;
+    border: 1.5px solid rgba(255,255,255,.7);
+    background: rgba(255,255,255,.08);
+    color: #fff; border-radius: 999px;
+    padding: 12px 26px; font-size: 15px; font-weight: 700; cursor: pointer;
+    text-decoration: none;
+  }
+  .backbtn.show { display: inline-block; animation: fadeIn .5s ease both; }
+  .copied { margin-top: 10px; color: #ffd9e4; font-size: 12px; min-height: 14px; z-index: 2; }
+
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .claim { animation: none; }
+    #card { transition: opacity .4s ease; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="card">
+    <div class="hdr">
+      <div class="kicker">★ Official Instant Win ★</div>
+      <div class="title" id="cardTitle">Tonight's Lucky Draw</div>
+      <div class="sub">1 winner guaranteed — and it's you</div>
+      <div class="scribble" id="scribble">scratch all 3, no cheating. i checked the odds 😏</div>
+    </div>
+
+    <div class="panels" id="panels">
+      <div class="panel" data-i="0">
+        <div class="prize"><div class="plabel">Prize 1</div><div class="pwin" id="win0">—</div></div>
+        <div class="nudge" id="nudge0"></div>
+        <canvas class="foil" data-i="0"></canvas>
+      </div>
+      <div class="panel" data-i="1">
+        <div class="prize"><div class="plabel">Prize 2</div><div class="pwin" id="win1">—</div></div>
+        <div class="nudge" id="nudge1"></div>
+        <canvas class="foil" data-i="1"></canvas>
+      </div>
+      <div class="panel gold" data-i="2">
+        <div class="prize"><div class="plabel">★ Grand Prize ★</div><div class="pwin" id="win2">Match 3 ♥ to win</div></div>
+        <div class="nudge" id="nudge2"></div>
+        <div class="lockmsg" id="lock2">🔒 scratch the other two first…</div>
+        <canvas class="foil" data-i="2"></canvas>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="fineprint">
+        Non-transferable. Non-refundable. Valid for one (1) lifetime.
+        Odds of winning: 1 in 1. Void where you're not.
+        <div class="barcode"><i>♥</i><i>♡</i><i>♥</i><i>♥</i><i>♡</i><i>♥</i><i>♡</i><i>♥</i><i>♥</i><i>♡</i></div>
+      </div>
+      <div class="seal"><b>DEPT.<br>OF US</b><span>EST. ❤︎</span></div>
+    </div>
+
+    <div class="stubs" id="stubs"></div>
+  </div>
+
+  <div id="finale">
+    <div class="note">
+      <div class="jp">♥ Jackpot ♥</div>
+      <div class="hand" id="grandNote">—</div>
+      <div class="ps" id="psLine">—</div>
+      <div class="sig" id="sigLine">—</div>
+    </div>
+    <button class="claim" id="claimBtn">Claim my prize 💝</button>
+    <a class="backbtn" id="backBtn" href="#">Text him back 💕</a>
+    <div class="copied" id="copied"></div>
+  </div>
+
+  <canvas id="fx"></canvas>
+</div>
+
+<script>
+/* ============================================================================
+   💛  PERSONALIZE ME — change anything in this CONFIG block.  💛
+   Everything below CONFIG is game machinery; you never need to touch it.
+   ============================================================================ */
+const CONFIG = {
+  hisName: "your husband",          // shows in the signature, e.g. "— Puneet"
+
+  // The handwritten note at the very end (the real "jackpot").
+  grandNote: "Real prize: me.\nForever.\nYou already won the day you said yes.",
+  psLine:    "p.s. wear the dress. you know the one. 💃",   // a little inside-joke line
+  signature: "all my love, always",
+
+  // Panel 1 — a silly, low-stakes coupon (make it cheeky & specific to you two)
+  coupon1: { label: "You've won", text: "One uninterrupted back rub",
+             fine: "no phone in my other hand. I promise." },
+
+  // Panel 2 — a REAL date-night plan (give it a day + a place so it feels real)
+  coupon2: { label: "You've won", text: "Dinner. Just us. Friday.",
+             fine: "your pick of place — I'm driving & paying." },
+
+  // The pre-filled text she can fire back to you.
+  // Put your number between the quotes to auto-address it (optional).
+  hisNumber: "",
+  replyText: "okay that was the cutest thing ever. I'm claiming ALL my prizes 💕 jackpot included.",
+
+  // Tab / share title
+  // (set above in <title>; edit there too if you like)
+};
+/* ========================= end of things to edit ========================= */
+
+(function () {
+  "use strict";
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- fill in copy from CONFIG ----
+  document.getElementById("win0").innerHTML = CONFIG.coupon1.text + "<small>" + CONFIG.coupon1.fine + "</small>";
+  document.getElementById("win1").innerHTML = CONFIG.coupon2.text + "<small>" + CONFIG.coupon2.fine + "</small>";
+  document.querySelector('.panel[data-i="0"] .plabel').textContent = CONFIG.coupon1.label;
+  document.querySelector('.panel[data-i="1"] .plabel').textContent = CONFIG.coupon2.label;
+  document.getElementById("grandNote").innerHTML = CONFIG.grandNote.replace(/\n/g, "<br>");
+  document.getElementById("psLine").textContent = CONFIG.psLine;
+  document.getElementById("sigLine").textContent = CONFIG.signature + " — " + CONFIG.hisName;
+
+  // ---- tiny audio engine (WebAudio) ----
+  let actx = null;
+  function audio() {
+    if (actx) return actx;
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+    return actx;
+  }
+  let lastScritch = 0;
+  function scritch() {
+    const a = audio(); if (!a) return;
+    const now = performance.now();
+    if (now - lastScritch < 45) return;
+    lastScritch = now;
+    const dur = 0.05;
+    const buf = a.createBuffer(1, a.sampleRate * dur, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = a.createBufferSource(); src.buffer = buf;
+    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = 0.8;
+    const g = a.createGain(); g.gain.value = 0.06;
+    src.connect(bp).connect(g).connect(a.destination);
+    src.start();
+  }
+  function ding(freqs, t0, gain) {
+    const a = audio(); if (!a) return;
+    gain = gain || 0.13;
+    freqs.forEach((f, i) => {
+      const o = a.createOsc ? a.createOsc() : a.createOscillator();
+      const g = a.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      const start = a.currentTime + (t0 || 0) + i * 0.08;
+      g.gain.setValueAtTime(0, start);
+      g.gain.linearRampToValueAtTime(gain, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+      o.connect(g).connect(a.destination);
+      o.start(start); o.stop(start + 0.5);
+    });
+  }
+  function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  // ---- FX canvas (crumbs, confetti, hearts) ----
+  const fx = document.getElementById("fx");
+  const fctx = fx.getContext("2d");
+  let DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let parts = [], rafOn = false;
+  function sizeFx() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    fx.width = fx.clientWidth * DPR; fx.height = fx.clientHeight * DPR;
+    fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  function tick() {
+    rafOn = true;
+    fctx.clearRect(0, 0, fx.clientWidth, fx.clientHeight);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.life--; p.rot += p.vr;
+      if (p.life <= 0 || p.y > fx.clientHeight + 40) { parts.splice(i, 1); continue; }
+      const alpha = Math.min(1, p.life / 18);
+      fctx.save(); fctx.globalAlpha = alpha; fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+      if (p.heart) {
+        fctx.fillStyle = p.c; fctx.font = p.s + "px serif"; fctx.textAlign = "center"; fctx.textBaseline = "middle";
+        fctx.fillText("♥", 0, 0);
+      } else {
+        fctx.fillStyle = p.c; fctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7);
+      }
+      fctx.restore();
+    }
+    if (parts.length) requestAnimationFrame(tick); else rafOn = false;
+  }
+  function spawn(arr) { parts.push.apply(parts, arr); if (!rafOn) requestAnimationFrame(tick); }
+  function crumbs(x, y) {
+    if (reduceMotion) return;
+    const out = [];
+    const n = 2 + (Math.random() * 2 | 0);
+    for (let i = 0; i < n; i++) out.push({
+      x: x, y: y, vx: (Math.random() - 0.5) * 2.4, vy: -Math.random() * 2 - 0.5, g: 0.18,
+      s: 2 + Math.random() * 3, c: ["#c9c2b0", "#b9b09a", "#ddd6c4"][i % 3], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 26
+    });
+    spawn(out);
+  }
+  function confettiAt(cx, cy, gold) {
+    const cols = gold ? ["#f0c14b", "#e8a93b", "#fff1c4", "#c2456b"] : ["#c2456b", "#8c2546", "#f3a6bd", "#ffd9e4", "#f0c14b"];
+    const out = [];
+    const n = reduceMotion ? 14 : 34;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 6;
+      out.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, g: 0.22, s: 4 + Math.random() * 5, c: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.5, life: 60 + Math.random() * 30 });
+    }
+    spawn(out);
+  }
+  function heartRain() {
+    const cols = ["#c2456b", "#8c2546", "#f3a6bd", "#e05a82", "#ff8fb0"];
+    const out = [];
+    const n = reduceMotion ? 16 : 46;
+    for (let i = 0; i < n; i++) out.push({
+      x: Math.random() * fx.clientWidth, y: -20 - Math.random() * fx.clientHeight * 0.6,
+      vx: (Math.random() - 0.5) * 1.2, vy: 1 + Math.random() * 2, g: 0.03,
+      s: 12 + Math.random() * 16, c: cols[i % cols.length], rot: (Math.random() - 0.5) * 0.6, vr: (Math.random() - 0.5) * 0.05,
+      heart: true, life: 200 + Math.random() * 80
+    });
+    spawn(out);
+  }
+  function heartBurst(cx, cy) {
+    const cols = ["#c2456b", "#8c2546", "#f3a6bd", "#e05a82", "#ff8fb0", "#f0c14b"];
+    const out = [];
+    const n = reduceMotion ? 18 : 50;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 7;
+      out.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, g: 0.12, s: 10 + Math.random() * 16, c: cols[i % cols.length], rot: (Math.random() - 0.5) * 1, vr: (Math.random() - 0.5) * 0.1, heart: true, life: 80 + Math.random() * 50 });
+    }
+    spawn(out);
+  }
+
+  // ---- scratch panels ----
+  let revealedCount = 0;
+  const panelState = {};
+
+  function paintFoil(ctx, w, h, gold) {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    if (gold) {
+      g.addColorStop(0, "#e7c25b"); g.addColorStop(.25, "#fff0b8"); g.addColorStop(.5, "#d6a437");
+      g.addColorStop(.75, "#ffe9a0"); g.addColorStop(1, "#c9962e");
+    } else {
+      g.addColorStop(0, "#c7c9cf"); g.addColorStop(.25, "#eef0f3"); g.addColorStop(.5, "#a9adb5");
+      g.addColorStop(.75, "#dfe2e7"); g.addColorStop(1, "#b7bac1");
+    }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // sparkle speckles
+    ctx.globalAlpha = .5;
+    for (let i = 0; i < (w * h) / 900; i++) {
+      ctx.fillStyle = Math.random() > .5 ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.08)";
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.4, 1.4);
+    }
+    ctx.globalAlpha = 1;
+    // label
+    ctx.fillStyle = gold ? "rgba(120,80,10,.6)" : "rgba(70,70,80,.55)";
+    ctx.font = "700 13px -apple-system, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(gold ? "★ SCRATCH FOR JACKPOT ★" : "SCRATCH HERE", w / 2, h / 2);
+  }
+
+  const nudges = ["scratch harder, I can take it 😏", "is that all you've got?", "okay NOW we're talking 🔥"];
+
+  function setupPanel(panel) {
+    const i = +panel.dataset.i;
+    const gold = panel.classList.contains("gold");
+    const canvas = panel.querySelector(".foil");
+    const ctx = canvas.getContext("2d");
+    const st = panelState[i] = { revealed: false, last: null, gold: gold, lastCheck: 0, nudgeStage: -1, ctx: ctx, canvas: canvas, sized: false };
+
+    function size() {
+      const r = canvas.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paintFoil(ctx, r.width, r.height, gold);
+      st.sized = true; st.w = r.width; st.h = r.height;
+      return true;
+    }
+    st.size = size;
+
+    const off = document.createElement("canvas"); off.width = 36; off.height = 24;
+    const offctx = off.getContext("2d", { willReadFrequently: true });
+    function coverage() {
+      offctx.clearRect(0, 0, off.width, off.height);
+      offctx.drawImage(canvas, 0, 0, off.width, off.height);
+      let data;
+      try { data = offctx.getImageData(0, 0, off.width, off.height).data; } catch (e) { return 0; }
+      let clear = 0; const total = off.width * off.height;
+      for (let k = 3; k < data.length; k += 4) if (data[k] < 100) clear++;
+      return clear / total;
+    }
+
+    function locked() {
+      return gold && revealedCount < 2;
+    }
+
+    function pt(e) {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
+    }
+
+    function scratch(p) {
+      if (st.revealed || locked()) return;
+      if (!st.sized && !size()) return;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 30; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill();
+      if (st.last) {
+        ctx.beginPath(); ctx.moveTo(st.last.x, st.last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      st.last = p;
+      crumbs(canvas.getBoundingClientRect().left - fx.getBoundingClientRect().left + p.x,
+             canvas.getBoundingClientRect().top - fx.getBoundingClientRect().top + p.y);
+      scritch(); buzz(7);
+
+      const now = performance.now();
+      if (now - st.lastCheck > 110) {
+        st.lastCheck = now;
+        const cov = coverage();
+        if (gold) {
+          let stage = cov > 0.5 ? 2 : cov > 0.32 ? 1 : cov > 0.14 ? 0 : -1;
+          if (stage > st.nudgeStage && stage >= 0) {
+            st.nudgeStage = stage;
+            const nd = document.getElementById("nudge" + i);
+            nd.textContent = nudges[stage];
+            nd.style.opacity = "1";
+            setTimeout(() => { nd.style.opacity = "0"; }, 1100);
+          }
+        }
+        if (cov >= 0.58) reveal();
+      }
+    }
+
+    function reveal() {
+      if (st.revealed) return;
+      st.revealed = true;
+      canvas.style.opacity = "0";
+      canvas.style.pointerEvents = "none";
+      const r = panel.getBoundingClientRect(), fr = fx.getBoundingClientRect();
+      const cx = r.left - fr.left + r.width / 2, cy = r.top - fr.top + r.height / 2;
+      if (gold) {
+        buzz([30, 50, 30, 50, 120]);
+        ding([523, 659, 784, 1047], 0, 0.16);
+        confettiAt(cx, cy, true);
+        document.getElementById("win2").innerHTML = "♥ ♥ ♥<small>JACKPOT</small>";
+        setTimeout(jackpot, 850);
+      } else {
+        revealedCount++;
+        buzz([18, 30, 18]);
+        ding([659, 880], 0, 0.13);
+        confettiAt(cx, cy, false);
+        dropStub(i === 0 ? CONFIG.coupon1 : CONFIG.coupon2);
+        if (revealedCount === 2) unlockGold();
+      }
+    }
+    st.reveal = reveal;
+
+    // pointer + touch
+    let drawing = false;
+    function down(e) { if (locked()) { wiggleLock(); return; } audio() && actx.resume && actx.resume(); drawing = true; st.last = null; scratch(pt(e)); e.preventDefault(); }
+    function move(e) { if (!drawing) return; scratch(pt(e)); e.preventDefault(); }
+    function up() { drawing = false; st.last = null; }
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    canvas.addEventListener("touchstart", down, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("touchend", up);
+  }
+
+  function wiggleLock() {
+    const lock = document.getElementById("lock2");
+    lock.style.transition = "transform .1s"; lock.style.transform = "translateX(-5px)";
+    buzz(20);
+    setTimeout(() => lock.style.transform = "translateX(5px)", 90);
+    setTimeout(() => lock.style.transform = "translateX(0)", 180);
+  }
+  function unlockGold() {
+    const lock = document.getElementById("lock2");
+    lock.style.transition = "opacity .4s";
+    lock.style.opacity = "0";
+    lock.textContent = "✨ NOW — scratch me ✨";
+    lock.style.color = "#b8862f";
+    setTimeout(() => { lock.style.display = "none"; }, 450);
+    document.getElementById("scribble").textContent = "go on… the big one's ready 👀";
+  }
+
+  let stubCount = 0;
+  function dropStub(coupon) {
+    const wrap = document.getElementById("stubs");
+    const s = document.createElement("div");
+    s.className = "stub";
+    s.style.setProperty("--r", (stubCount % 2 ? 4 : -4) + "deg");
+    s.textContent = "🎟 " + coupon.text;
+    wrap.appendChild(s);
+    stubCount++;
+    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add("in")));
+  }
+
+  // ---- jackpot → finale ----
+  function jackpot() {
+    const card = document.getElementById("card");
+    if (!reduceMotion) card.style.transform = "perspective(900px) rotateX(82deg) translateY(-30px) scale(.9)";
+    card.style.opacity = "0";
+    const fin = document.getElementById("finale");
+    setTimeout(() => {
+      card.style.display = "none";
+      fin.classList.add("show");
+      heartBurst(fx.clientWidth / 2, fx.clientHeight * 0.42);
+      ding([523, 659, 784, 1047, 1319], 0, 0.14);
+      buzz([40, 60, 40, 60, 200]);
+    }, reduceMotion ? 150 : 620);
+  }
+
+  // ---- claim ----
+  document.getElementById("claimBtn").addEventListener("click", function () {
+    heartRain();
+    heartBurst(fx.clientWidth / 2, fx.clientHeight * 0.5);
+    buzz([20, 40, 20, 40, 20, 40, 200]);
+    ding([659, 784, 988, 1319], 0, 0.15);
+    this.textContent = "🎉 you're officially mine 🎉";
+    this.style.animation = "none";
+    const back = document.getElementById("backBtn");
+    const num = (CONFIG.hisNumber || "").replace(/[^0-9+]/g, "");
+    const body = encodeURIComponent(CONFIG.replyText);
+    back.href = "sms:" + num + "?&body=" + body;
+    back.classList.add("show");
+  });
+  document.getElementById("backBtn").addEventListener("click", function () {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(CONFIG.replyText).then(() => {
+        document.getElementById("copied").textContent = "(also copied, in case your phone is shy 💕)";
+      }).catch(() => {});
+    }
+  });
+
+  // ---- boot ----
+  function boot() {
+    sizeFx();
+    document.querySelectorAll(".panel").forEach(setupPanel);
+    // size foils once layout settles; retry until non-zero
+    let tries = 0;
+    (function sizeAll() {
+      let ok = true;
+      Object.values(panelState).forEach(s => { if (!s.size()) ok = false; });
+      if (!ok && tries++ < 20) setTimeout(sizeAll, 60);
+    })();
+  }
+  if (document.readyState === "complete") boot();
+  else window.addEventListener("load", boot);
+  window.addEventListener("resize", () => { sizeFx(); });
+})();
+</script>
+</body>
+</html>
